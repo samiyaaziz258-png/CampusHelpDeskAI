@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus HelpDesk AI</title>
+  <style>
+    :root {
+      --green: #294b38;
+      --green-light: #e8efe8;
+      --orange: #c66d3d;
+      --cream: #f7f5ef;
+      --text: #26352d;
+      --muted: #778078;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+    }
+
+    header {
+      background: var(--green);
+      color: white;
+      padding: 17px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand { font-size: 21px; font-weight: 750; }
+    .brand span { color: #f1b17e; }
+    .header-tag { font-size: 13px; color: #e1e9e2; }
+
+    main {
+      max-width: 900px;
+      margin: 45px auto;
+      padding: 0 20px;
+    }
+
+    .hero { text-align: center; margin-bottom: 30px; }
+
+    .pill {
+      display: inline-block;
+      background: #f5e7da;
+      color: #9d542f;
+      border-radius: 30px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(30px, 5vw, 43px);
+      margin: 18px 0 10px;
+      color: var(--green);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 590px;
+      margin: auto;
+    }
+
+    .chat-card {
+      background: white;
+      border-radius: 18px;
+      padding: 25px;
+      box-shadow: 0 8px 35px #243a2b12;
+      border: 1px solid #e9e9e2;
+    }
+
+    .assistant-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #eeeeea;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      background: var(--green-light);
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .assistant-label strong { display: block; }
+    .online { color: #43855a; font-size: 12px; margin-top: 4px; }
+
+    .suggestions { margin: 23px 0; }
+
+    .suggestions p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .suggestion-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .suggestion {
+      border: 1px solid #dfe5de;
+      background: #fafbf8;
+      padding: 10px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      color: var(--green);
+      font-size: 13px;
+    }
+
+    .suggestion:hover {
+      background: var(--green-light);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 15px;
+      border: 1px solid #dfe3dc;
+      border-radius: 11px;
+      resize: vertical;
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    textarea:focus { border-color: var(--green); }
+
+    .input-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+    }
+
+    .hint { color: var(--muted); font-size: 12px; }
+
+    button {
+      background: var(--orange);
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 12px 23px;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; cursor: wait; }
+
+    #result {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 12px;
+      background: #f5f8f3;
+      border: 1px solid #dce7d9;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    #result h3 { color: var(--green); margin-top: 0; }
+    #result.error { background: #fff4f0; border-color: #f0d4c9; }
+
+    .disclaimer {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 25px;
+      font-size: 12px;
+    }
+
+    @media(max-width: 550px) {
+      header { padding: 15px 5%; }
+      .header-tag { display: none; }
+      main { margin: 30px auto; }
+      .chat-card { padding: 18px; }
+      .input-footer { align-items: flex-start; flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Campus<span>HelpDesk</span> AI</div>
+    <div class="header-tag">Your university support companion</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="pill">AI-POWERED STUDENT SUPPORT</span>
+      <h1>How can we help you today?</h1>
+      <p class="subtitle">
+        Have a question about university life, academics, campus services
+        or student activities? Ask our AI assistant.
+      </p>
+    </section>
+
+    <section class="chat-card">
+      <div class="assistant-label">
+        <div class="avatar">🎓</div>
+        <div>
+          <strong>Campus Assistant</strong>
+          <div class="online">● Ready to assist</div>
+        </div>
+      </div>
+
+      <div class="suggestions">
+        <p>Try asking about:</p>
+        <div class="suggestion-list">
+          <button class="suggestion" type="button"
+            onclick="useSuggestion('How can I manage my university study schedule?')">
+            Study planning
+          </button>
+          <button class="suggestion" type="button"
+            onclick="useSuggestion('How should I prepare for university exams?')">
+            Exam preparation
+          </button>
+          <button class="suggestion" type="button"
+            onclick="useSuggestion('How can I find internship opportunities as a student?')">
+            Internships
+          </button>
+          <button class="suggestion" type="button"
+            onclick="useSuggestion('What should I include in a professional student CV?')">
+            CV guidance
+          </button>
+        </div>
+      </div>
+
+      <form id="questionForm">
+        <textarea id="question"
+          maxlength="1000"
+          placeholder="Type your question here..."
+          required></textarea>
+        <div class="input-footer">
+          <span class="hint">Maximum 1000 characters</span>
+          <button id="askButton" type="submit">Ask AI →</button>
+        </div>
+      </form>
+
+      <div id="result" aria-live="polite">
+        <h3>Assistant's response</h3>
+        <div id="answer"></div>
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      AI-generated guidance may not always be accurate.
+      Confirm official university information with the relevant office.
+    </p>
+  </main>
+
+  <footer>Campus HelpDesk AI · Making student support easier</footer>
+
+  <script>
+  const form = document.getElementById("questionForm");
+  const questionInput = document.getElementById("question");
+  const askButton = document.getElementById("askButton");
+  const result = document.getElementById("result");
+  const answer = document.getElementById("answer");
+
+  function useSuggestion(question) {
+    questionInput.value = question;
+    questionInput.focus();
+  }
+
+  // Convert Markdown text into safe, formatted HTML
+  function formatAnswer(text) {
+    // Remove unnecessary backslashes before Markdown symbols
+    text = text
+      .replace(/\\\*/g, "*")
+      .replace(/\\#/g, "#")
+      .replace(/\\-/g, "-");
+
+    // Escape HTML so AI responses cannot insert unwanted HTML or scripts
+    function escapeHTML(value) {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Format inline Markdown
+    function formatInline(value) {
+      let safe = escapeHTML(value);
+
+      // Inline code
+      safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+
+      // Bold
+      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+      // Italic
+      safe = safe.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
+
+      return safe;
+    }
+
+    const lines = text.split("\n");
+    let html = "";
+    let paragraph = [];
+    let listType = null;
+
+    function closeParagraph() {
+      if (paragraph.length) {
+        html += "<p>" + formatInline(paragraph.join(" ")) + "</p>";
+        paragraph = [];
+      }
+    }
+
+    function closeList() {
+      if (listType) {
+        html += listType === "ul" ? "</ul>" : "</ol>";
+        listType = null;
+      }
+    }
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+
+      if (!trimmed) {
+  closeParagraph();
+  closeList();
+  continue;
+}
+
+// Handle horizontal lines such as ***, ---, or ___
+if (/^(?:\*{3,}|-{3,}|_{3,})$/.test(trimmed)) {
+  closeParagraph();
+  closeList();
+  html += "<hr>";
+  continue;
+}
+
+      // Headings: #, ##, ###
+      const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+      if (heading) {
+        closeParagraph();
+        closeList();
+
+        const level = heading[1].length;
+        html += `<h${level}>${formatInline(heading[2])}</h${level}>`;
+        continue;
+      }
+
+      // Bullet points
+      const bullet = trimmed.match(/^[-*•]\s+(.+)$/);
+      if (bullet) {
+        closeParagraph();
+
+        if (listType !== "ul") {
+          closeList();
+          html += "<ul>";
+          listType = "ul";
+        }
+
+        html += `<li>${formatInline(bullet[1])}</li>`;
+        continue;
+      }
+
+      // Numbered lists
+      const numbered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+      if (numbered) {
+        closeParagraph();
+
+        if (listType !== "ol") {
+          closeList();
+          html += "<ol>";
+          listType = "ol";
+        }
+
+        html += `<li>${formatInline(numbered[1])}</li>`;
+        continue;
+      }
+
+      closeList();
+      paragraph.push(trimmed);
+    }
+
+    closeParagraph();
+    closeList();
+
+    return html;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const question = questionInput.value.trim();
+    if (!question) return;
+
+    askButton.disabled = true;
+    askButton.textContent = "Thinking...";
+    result.style.display = "block";
+    result.classList.remove("error");
+    answer.textContent = "Your assistant is preparing an answer...";
+
+    try {
+      const response = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Something went wrong.");
+      }
+
+      answer.innerHTML = formatAnswer(data.answer || "");
+
+    } catch (error) {
+      result.classList.add("error");
+      answer.textContent = error.message;
+    } finally {
+      askButton.disabled = false;
+      askButton.textContent = "Ask AI →";
+    }
+  });
+</script>
+</body>
+</html>
